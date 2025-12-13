@@ -4,7 +4,13 @@ import { GoogleGenAI } from "@google/genai";
 import pLimit from "p-limit";
 
 const genAI = new GoogleGenAI({ apiKey: process.env.GOOGLE_API_KEY! });
-const limit = pLimit(5);
+const modelFallbacks = [
+  { name: "gemini-2.5-flash-lite", label: "FL-2.5" },
+  { name: "gemini-2.5-flash-lite-preview-09-2025", label: "FLP-2.5" },
+  { name: "gemini-2.5-flash", label: "F-2.5" },
+  { name: "gemini-2.5-flash-preview-09-2025", label: "FP-2.5" },
+];
+const limit = pLimit(modelFallbacks.length);
 
 function collectAllNodes(
   node: BlueprintNode,
@@ -29,9 +35,9 @@ async function serper(query: string): Promise<string[]> {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "X-API-KEY": process.env.SERPER_KEY || ""
+      "X-API-KEY": process.env.SERPER_KEY || "",
     },
-    body: JSON.stringify({ q: query })
+    body: JSON.stringify({ q: query }),
   });
   if (!res.ok) throw new Error(`Search failed: ${res.status}`);
   const data = await res.json();
@@ -41,7 +47,14 @@ async function serper(query: string): Promise<string[]> {
 async function extractContent(url: string): Promise<string> {
   try {
     const res = await fetch(url, {
-      headers: { "User-Agent": "Mozilla/5.0 Chrome/120 Safari/537.36" }
+      headers: {
+        "User-Agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) " +
+          "AppleWebKit/537.36 (KHTML, like Gecko) " +
+          "Chrome/120.0 Safari/537.36",
+        Accept: "text/html",
+        "Accept-Language": "en-US,en;q=0.9",
+      },
     });
     const html = await res.text();
     const article = await extractFromHtml(html, url);
@@ -52,7 +65,10 @@ async function extractContent(url: string): Promise<string> {
   }
 }
 
-async function generateTopicContent(topic: string, content: string): Promise<string> {
+async function generateTopicContent(
+  topic: string,
+  content: string
+): Promise<string> {
   const prompt = `
 You are a domain-specific academic summarizer. Rewrite the following content into a single, structured paragraph written in professional academic tone. 
 
@@ -65,23 +81,17 @@ You are a domain-specific academic summarizer. Rewrite the following content int
 CONTENT:
 ${content}`;
 
-  const modelFallbacks = [
-    { name: "gemini-2.0-flash-lite", label: "FL-2.0" },
-    { name: "gemini-2.0-flash", label: "F-2.0" },
-    { name: "gemini-2.5-flash-lite-preview-06-17", label: "FL-2.5" }
-  ];
-
   for (const { name, label } of modelFallbacks) {
     try {
       const result = await genAI.models.generateContent({
         model: name,
-        contents: { text: prompt }
+        contents: { text: prompt },
       });
       const response = await result;
-      const text = response.text!
-        .replace(/---+/g, '')
-        .replace(/\[([^\]]+)\][\s\n\r]*\(([^)]+)\)/g, '[$1]($2)')
-        .replace(/\n{2,}/g, '\n')
+      const text = response
+        .text!.replace(/---+/g, "")
+        .replace(/\[([^\]]+)\][\s\n\r]*\(([^)]+)\)/g, "[$1]($2)")
+        .replace(/\n{2,}/g, "\n")
         .trim();
 
       if (!text || text.toLowerCase().includes("could not be generated")) {
@@ -113,7 +123,12 @@ function buildHierarchicalMarkdown(
 
   if (node.children) {
     for (const child of node.children) {
-      markdown += buildHierarchicalMarkdown(child, summaries, currentPath, level + 1);
+      markdown += buildHierarchicalMarkdown(
+        child,
+        summaries,
+        currentPath,
+        level + 1
+      );
     }
   }
 
@@ -141,13 +156,19 @@ export default async function handler(req: any, res: any) {
           const links = await serper(topic);
           if (links.length > 0) {
             const contents = await Promise.all(links.map(extractContent));
-            const combined = contents.filter(c => c).join("\n\n---\n\n");
-            const summary = await generateTopicContent(topic, content + "\n\n" + combined);
+            const combined = contents.filter((c) => c).join("\n\n---\n\n");
+            const summary = await generateTopicContent(
+              topic,
+              content + "\n\n" + combined
+            );
             summaryMap.set(topic, summary);
           }
         } catch (err: any) {
           console.error(`Error for ${topic}:`, err.message);
-          summaryMap.set(topic, `*Content for this topic could not be generated due to an error.*`);
+          summaryMap.set(
+            topic,
+            `*Content for this topic could not be generated due to an error.*`
+          );
         }
       })
     )

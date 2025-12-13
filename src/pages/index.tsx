@@ -72,7 +72,7 @@ export default function Home() {
                     </div>
                     <div className="space-y-6">
                         <Textarea
-                            className="w-full min-h-[120px] text-base bg-primary"
+                            className="w-full min-h-30 text-base bg-primary"
                             placeholder="Describe your project, idea, or topic here..."
                             maxLength={500}
                             value={prompt}
