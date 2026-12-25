@@ -5,10 +5,10 @@ import pLimit from "p-limit";
 
 const genAI = new GoogleGenAI({ apiKey: process.env.GOOGLE_API_KEY! });
 const modelFallbacks = [
-  { name: "gemini-2.5-flash-lite", label: "FL-2.5" },
-  { name: "gemini-2.5-flash-lite-preview-09-2025", label: "FLP-2.5" },
+  { name: "gemini-3.5-flash-lite", label: "FL-3.5" },
+  { name: "gemini-3.1-flash-lite", label: "FL-3.1" },
+  { name: "gemini-flash-lite-latest", label: "FL-latest" },
   { name: "gemini-2.5-flash", label: "F-2.5" },
-  { name: "gemini-2.5-flash-preview-09-2025", label: "FP-2.5" },
 ];
 const limit = pLimit(modelFallbacks.length);
 

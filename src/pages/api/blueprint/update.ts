@@ -93,7 +93,7 @@ Track what changed, keep the output tight, and always produce **valid, clean, hi
   try {
 
     const result = await model.models.generateContent({
-      model: "gemini-2.5-flash",
+      model: "gemini-3.5-flash-lite",
       contents: {
         role: "user",
         text: prompt,

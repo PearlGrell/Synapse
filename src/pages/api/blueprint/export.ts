@@ -52,7 +52,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 `;
 
-  const response = await fetch("https://md-2-pdf.onrender.com", {
+  const response = await fetch(process.env.MD2PDF_URL ?? "http://127.0.0.1:3003", {
     method: "POST",
     headers: {
       "Content-Type": "application/x-www-form-urlencoded"
