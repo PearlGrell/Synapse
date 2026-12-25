@@ -1,7 +1,8 @@
 import { flowToMD } from "@/utils/flow-conversions";
+import { protect } from "@/lib/auth";
 import { NextApiRequest, NextApiResponse } from "next";
 
-export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+async function handler(req: NextApiRequest, res: NextApiResponse) {
   const jsonData = req.body;
   const name = jsonData.name || "blueprint";
 
@@ -75,3 +76,5 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   res.setHeader("Content-Disposition", `attachment; filename="${name}.pdf"`);
   res.send(Buffer.from(pdfBuffer));
 }
+
+export default protect(handler);

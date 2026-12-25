@@ -1,8 +1,12 @@
 import { GoogleGenAI } from "@google/genai";
+import { protect } from "@/lib/auth";
 import { NextApiRequest, NextApiResponse } from "next";
 
-export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+async function handler(req: NextApiRequest, res: NextApiResponse) {
   const { prompt } = req.body;
+  if (typeof prompt !== "string" || !prompt.trim() || prompt.length > 500) {
+    return res.status(400).json({ error: "Describe a topic in up to 500 characters." });
+  }
 
   const model = new GoogleGenAI({
     apiKey: process.env.GOOGLE_API_KEY,
@@ -104,3 +108,5 @@ Use this exact structure:
     });
   }
 }
+
+export default protect(handler, "blueprint");

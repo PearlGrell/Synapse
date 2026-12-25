@@ -1,6 +1,10 @@
+import Account from "@/components/synapse/account"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
+import { getUser } from "@/lib/auth";
 import { ZapIcon } from "lucide-react";
+import type { GetServerSideProps } from "next";
+import Link from "next/link";
 import { useRouter } from "next/router"
 import { useState } from "react";
 import { toast } from "sonner";
@@ -12,7 +16,9 @@ enum State {
     SUCCESS,
 }
 
-export default function Home() {
+export const getServerSideProps: GetServerSideProps = async ({ req }) => ({ props: { email: getUser(req)?.email ?? null } });
+
+export default function Home({ email }: { email: string | null }) {
 
     const router = useRouter();
     const [prompt, setPrompt] = useState("");
@@ -30,11 +36,17 @@ export default function Home() {
             return;
         }
 
+        const path = `/${prompt.trim().replace(/\s+/g, "-")}`;
+        if (!email) {
+            router.push(`/signup?next=${encodeURIComponent(path)}`);
+            return;
+        }
+
         setState(State.LOADING);
 
         setTimeout(async () => {
             setState(State.SUCCESS);
-            router.push(`/${prompt.trim().replace(/\s+/g, "-")}`);
+            router.push(path);
         }, 5000);
     };
 
@@ -47,6 +59,15 @@ export default function Home() {
                     backgroundSize: "20px 20px",
                 }}
             />
+
+            <div className="absolute top-0 right-0 z-20 max-w-full p-5 text-sm">
+                {email ? <Account email={email} /> : (
+                    <nav className="flex gap-5 text-white">
+                        <Link href="/login" className="underline-offset-4 hover:underline">Log in</Link>
+                        <Link href="/signup" className="underline-offset-4 hover:underline">Sign up</Link>
+                    </nav>
+                )}
+            </div>
 
             <div className="relative z-10 flex flex-col items-center justify-center min-h-screen px-4">
                 <div className="w-full max-w-2xl space-y-8">

@@ -1,9 +1,13 @@
 import { GoogleGenAI } from "@google/genai";
+import { protect } from "@/lib/auth";
 import { NextApiRequest, NextApiResponse } from "next";
 import { jsonrepair } from "jsonrepair";
 
-export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+async function handler(req: NextApiRequest, res: NextApiResponse) {
   const { prompt: userInstruction, presentJson, promptHistory } = req.body;
+  if (typeof userInstruction !== "string" || !userInstruction.trim() || JSON.stringify(req.body).length > 60_000) {
+    return res.status(400).json({ error: "That change is empty or too long." });
+  }
 
   const model = new GoogleGenAI({
     apiKey: process.env.GOOGLE_API_KEY!,
@@ -126,3 +130,5 @@ Track what changed, keep the output tight, and always produce **valid, clean, hi
     });
   }
 }
+
+export default protect(handler, "update");

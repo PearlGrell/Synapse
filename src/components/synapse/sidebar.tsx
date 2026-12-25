@@ -1,3 +1,4 @@
+import Account from "./account";
 import { AsyncResult, BlueprintNode } from "@/types";
 import { Textarea } from "../ui/textarea";
 import { Button } from "../ui/button";
@@ -5,6 +6,7 @@ import { useState } from "react";
 import { PanelLeftCloseIcon, PanelLeftOpenIcon } from "lucide-react";
 
 interface SidebarProps {
+    email: string;
     userPrompt: string;
     setUserPrompt: (prompt: string) => void;
     isGenerating: boolean;
@@ -18,6 +20,7 @@ interface SidebarProps {
 }
 
 export default function Sidebar({
+    email,
     userPrompt,
     setUserPrompt,
     isGenerating,
@@ -103,6 +106,7 @@ export default function Sidebar({
                     </div>
 
                     <div className="flex-grow" />
+                    <Account email={email} className="justify-between" />
                 </div>
             ) : (
                 <div className="flex flex-col items-center justify-between h-full py-4 border-r border-slate-800">

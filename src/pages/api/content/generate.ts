@@ -1,3 +1,4 @@
+import { protect } from "@/lib/auth";
 import { BlueprintNode } from "@/types";
 import { extractFromHtml } from "@extractus/article-extractor";
 import { GoogleGenAI } from "@google/genai";
@@ -11,6 +12,7 @@ const modelFallbacks = [
   { name: "gemini-2.5-flash", label: "F-2.5" },
 ];
 const limit = pLimit(modelFallbacks.length);
+const MAX_TOPICS = 80; // each one is a web search and an AI request
 
 function collectAllNodes(
   node: BlueprintNode,
@@ -135,7 +137,7 @@ function buildHierarchicalMarkdown(
   return markdown;
 }
 
-export default async function handler(req: any, res: any) {
+async function handler(req: any, res: any) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
   }
@@ -146,6 +148,9 @@ export default async function handler(req: any, res: any) {
   }
 
   const allNodes = collectAllNodes(tree);
+  if (allNodes.length > MAX_TOPICS) {
+    return res.status(400).json({ error: `This blueprint has ${allNodes.length} topics. Trim it to ${MAX_TOPICS} or fewer.` });
+  }
   const summaryMap = new Map<string, string>();
 
   await Promise.all(
@@ -178,3 +183,5 @@ export default async function handler(req: any, res: any) {
   res.setHeader("Content-Type", "text/markdown; charset=utf-8");
   res.status(200).send(markdown.trim());
 }
+
+export default protect(handler, "content");

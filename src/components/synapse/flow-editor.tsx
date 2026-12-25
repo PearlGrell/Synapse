@@ -91,6 +91,11 @@ const FlowEditor: React.FC<FlowEditorProps> = ({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(blueprint),
     });
+    if (!res.ok) {
+      toast.dismiss("exporting-blueprint");
+      toast.error((await res.json()).error || "The PDF could not be made.");
+      return;
+    }
 
     const blob = await res.blob();
     const url = URL.createObjectURL(blob);

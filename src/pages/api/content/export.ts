@@ -1,6 +1,7 @@
+import { protect } from "@/lib/auth";
 import { NextApiRequest, NextApiResponse } from "next";
 
-export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== "POST") {
     return res.status(405).end("Method Not Allowed");
   }
@@ -155,3 +156,5 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     res.status(500).json({ error: "Failed to generate PDF" });
   }
 }
+
+export default protect(handler);
