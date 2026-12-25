@@ -15,6 +15,17 @@ function used(userId: number, kind: Kind): number {
   return db().prepare("SELECT count FROM usage WHERE day = ? AND user_id = ? AND kind = ?").get(today(), userId, kind)?.count ?? 0;
 }
 
+export type Allowance = { name: string; left: number; limit: number };
+
+/** What an account can still do today. The site-wide limit can run out first. */
+export function allowances(userId?: number): Allowance[] {
+  return (Object.keys(LIMITS) as Kind[]).map((kind) => {
+    const { user, site, name } = LIMITS[kind];
+    const mine = userId === undefined ? 0 : used(userId, kind);
+    return { name, limit: user, left: Math.max(0, Math.min(user - mine, site - used(SITE, kind))) };
+  });
+}
+
 /** Counts a request before it runs. Returns why not, if a limit is reached. */
 export function reserve(userId: number, kind: Kind): string | null {
   const { user, site, name } = LIMITS[kind];

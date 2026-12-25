@@ -1,4 +1,6 @@
 import Account from "./account";
+import Limits from "./limits";
+import type { Allowance } from "@/lib/limits";
 import { AsyncResult, BlueprintNode } from "@/types";
 import { Textarea } from "../ui/textarea";
 import { Button } from "../ui/button";
@@ -7,6 +9,7 @@ import { PanelLeftCloseIcon, PanelLeftOpenIcon } from "lucide-react";
 
 interface SidebarProps {
     email: string;
+    limits: Allowance[];
     userPrompt: string;
     setUserPrompt: (prompt: string) => void;
     isGenerating: boolean;
@@ -21,6 +24,7 @@ interface SidebarProps {
 
 export default function Sidebar({
     email,
+    limits,
     userPrompt,
     setUserPrompt,
     isGenerating,
@@ -106,6 +110,7 @@ export default function Sidebar({
                     </div>
 
                     <div className="flex-grow" />
+                    <Limits limits={limits} />
                     <Account email={email} className="justify-between" />
                 </div>
             ) : (

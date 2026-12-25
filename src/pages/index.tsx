@@ -1,7 +1,9 @@
 import Account from "@/components/synapse/account"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
+import Limits from "@/components/synapse/limits"
 import { getUser } from "@/lib/auth";
+import { allowances, type Allowance } from "@/lib/limits";
 import { ZapIcon } from "lucide-react";
 import type { GetServerSideProps } from "next";
 import Link from "next/link";
@@ -16,9 +18,12 @@ enum State {
     SUCCESS,
 }
 
-export const getServerSideProps: GetServerSideProps = async ({ req }) => ({ props: { email: getUser(req)?.email ?? null } });
+export const getServerSideProps: GetServerSideProps = async ({ req }) => {
+    const user = getUser(req);
+    return { props: { email: user?.email ?? null, limits: allowances(user?.id) } };
+};
 
-export default function Home({ email }: { email: string | null }) {
+export default function Home({ email, limits }: { email: string | null; limits: Allowance[] }) {
 
     const router = useRouter();
     const [prompt, setPrompt] = useState("");
@@ -112,6 +117,7 @@ export default function Home({ email }: { email: string | null }) {
                                     "Generate Blueprint"
                             }
                         </Button>
+                        <Limits limits={limits} className="flex flex-wrap justify-center gap-x-4 gap-y-1" />
                     </div>
                     <div className="text-center">
                         <p className="text-sm text-gray-400">Powered by advanced AI to help you structure and develop your ideas</p>
